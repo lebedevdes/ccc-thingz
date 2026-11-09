@@ -4,6 +4,30 @@ This repo ships independent Claude Code plugins, Codex adaptations and OpenCode 
 
 Entries are sorted by plugin version date, newest first.
 
+## brainstorm (OpenCode) v0.1.0 - 2026-11-08
+
+### New Features
+
+- Adapt the Claude Code brainstorm skill v2.2.2 directly for OpenCode 2.2.5+, preserving the four dialogue phases, one-question-at-a-time flow, approach comparison and incremental design validation.
+- Replace Claude questions and plan mode with OpenCode's `question` tool and Plan agent handoff, and keep `/planning:make` as the plan-writing next step.
+- Move the rules resolver and references beside `SKILL.md`, resolving project rules from `.opencode/brainstorm-rules.md` and user rules from `<config>/brainstorm/brainstorm-rules.md`.
+
+## thinking-tools (OpenCode) v0.1.0 - 2026-11-08
+
+### New Features
+
+- Adapt the Claude Code thinking-tools plugin v1.2.3 directly for OpenCode 2.2.5+, preserving `dialectic`, `root-cause-investigator` and `ask-codex` workflows, templates and references.
+- Run thesis and antithesis as parallel OpenCode `subagent` calls, and keep Codex consultation read-only with the adversarial review prompt and structured JSON findings.
+- Pass OpenCode's `AGENTS.md` and configured guidance paths to Codex, which does not load OpenCode's global instruction file on its own.
+
+## workflow (OpenCode) v0.1.0 - 2026-11-08
+
+### New Features
+
+- Adapt the Claude Code workflow plugin v1.3.2 directly for OpenCode 2.2.5+, preserving `learn`, `clarify`, `wrong`, `md-copy`, `txt-copy` and `backlog` scenarios, steps and item format.
+- Capture project knowledge in `AGENTS.md`, read global and configured OpenCode guidance to avoid duplication, and keep per-checkout discoveries in an established local destination.
+- Adapt questions, plan-mode handoffs and invoke-by-name examples to OpenCode, and keep the original clipboard commands and Git-only backlog lifecycle.
+
 ## planning (OpenCode) v0.1.0 - 2026-11-04
 
 ### New Features

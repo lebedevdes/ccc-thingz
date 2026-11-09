@@ -6,13 +6,34 @@ This is an unapologetically opinionated set. Every skill here is something I act
 
 ## OpenCode
 
-The planning adaptation in `opencode_plugins/planning/` targets **OpenCode 2.2.5+**
-and is based directly on the Claude Code planning plugin v3.12.0. It preserves
-`/planning:make`, `/planning:exec`, the plan template, sequential fresh-context
-task execution, four review phases, Codex external review by default, worktree
-isolation, and optional finalization.
+The adaptations in `opencode_plugins/` target **OpenCode 2.2.5+** and are based
+directly on the Claude Code plugins. They preserve the original skill workflows,
+wording, examples, references and helper scripts, changing only what the
+OpenCode harness requires.
 
-Install the planning command, exec skill and plan-review agents globally:
+| Plugin | Skills | Purpose |
+|---|---|---|
+| brainstorm | `@brainstorm` | Explore an idea, compare approaches, and validate a design |
+| planning | `/planning:make`, `/planning:exec` | Create implementation plans and execute them with Codex reviews |
+| thinking-tools | `@dialectic`, `@root-cause-investigator`, `@ask-codex` | Test opposing hypotheses, investigate root causes, and consult Codex |
+| workflow | `@learn`, `@clarify`, `@wrong`, `@md-copy`, `@txt-copy`, `@backlog` | Capture project knowledge, explain behavior, reconsider an approach, copy text, and manage deferred work |
+
+The skill-only plugins are self-contained directories. Install them globally:
+
+```bash
+mkdir -p ~/.config/opencode/skills
+for plugin in brainstorm thinking-tools workflow; do
+    cp -R "opencode_plugins/$plugin/skills/." ~/.config/opencode/skills/
+done
+```
+
+Or copy selected skill directories into a project's `.opencode/skills/`. When
+`XDG_CONFIG_HOME` is set, the global configuration directory is
+`$XDG_CONFIG_HOME/opencode`. OpenCode discovers the installed skills
+automatically; a new session is not required after changing them.
+
+The planning plugin also ships command wrappers and plan-review agents, so it
+has its own installer. Install it globally:
 
 ```bash
 python3 opencode_plugins/planning/scripts/install.py
@@ -24,18 +45,20 @@ Or install into one project:
 python3 opencode_plugins/planning/scripts/install.py --project /path/to/project
 ```
 
-Then start OpenCode in the project and run:
+Then start OpenCode in the project and run, for example:
 
 ```text
 /planning:make add caching to the API
 /planning:exec docs/plans/20261104-api-cache.md
+@brainstorm help me design an audit log
+@backlog --all
 ```
 
-The installer copies the entire bundle to `skills/planning/` and writes the two
-command wrappers and two plan-review agents. Re-run it after upgrading to refresh
-the managed copy and generated files; it overwrites only entries it owns and
-refuses unrelated files. It does not edit OpenCode permissions, provider
-credentials or preferences. Use `--dry-run` to preview.
+The planning installer copies the entire bundle to `skills/planning/` and writes
+the two command wrappers and two plan-review agents. Re-run it after upgrading
+to refresh the managed copy and generated files; it overwrites only entries it
+owns and refuses unrelated files. It does not edit OpenCode permissions,
+provider credentials or preferences. Use `--dry-run` to preview.
 
 Settings use `.opencode/planning.json` over user-level
 `~/.config/opencode/planning.json`, with `OPENCODE_CONFIG_DIR` and `XDG_CONFIG_HOME`
@@ -48,7 +71,50 @@ annotation review. Missing session metrics are reported as `n/a`.
 See the [OpenCode planning usage guide](opencode_plugins/planning/references/usage.md)
 and [configuration reference](opencode_plugins/planning/references/configuration.md).
 Run `bash tests/test-opencode-planning.sh` for temporary-fixture checks without
-model calls or changes to personal configuration.
+model calls or changes to personal configuration. Run
+`bash tests/test-opencode-skills.sh` for structural, rules-resolution and
+bundled-script checks of the skill-only ports.
+
+### Brainstorm in OpenCode
+
+`@brainstorm` keeps the four collaborative phases, one-question-at-a-time
+dialogue, 2-3 approach comparison and incremental design validation. Rules
+resolve from `.opencode/brainstorm-rules.md` first, then the user-level
+`<config>/brainstorm/brainstorm-rules.md`; the first non-empty file wins.
+See the [rules reference](opencode_plugins/brainstorm/skills/brainstorm/references/custom-rules.md).
+Questions use OpenCode's `question` tool, with ordinary conversation as the
+fallback when the client cannot present the widget.
+
+### Thinking Tools in OpenCode
+
+`@dialectic` launches thesis and antithesis as parallel `subagent` calls and
+verifies the synthesis against the code. `@root-cause-investigator` keeps the
+5-Why workflow and its diagnostic references. `@ask-codex` keeps the
+read-only Codex consultation workflow, including the adversarial review prompt
+and structured JSON findings; it passes OpenCode's `AGENTS.md` guidance to
+Codex, which does not load OpenCode's global instruction file on its own.
+
+### Workflow in OpenCode
+
+`@learn` captures reusable discoveries in project `AGENTS.md`, reads the global
+`AGENTS.md` and configured instructions to avoid duplication, and uses an
+established personal destination only for genuinely per-checkout knowledge that
+OpenCode already loads through `AGENTS.md` or `instructions`. `@clarify` and `@wrong` keep their original investigation and reset
+flows, with planning handed to OpenCode's Plan agent or the planning workflow.
+`@md-copy` and `@txt-copy` keep the original clipboard commands. `@backlog`
+keeps the Git-only, one-file-per-item format, `worth` triage, slug/`--all`
+selection, deduplication, branch checks and deletion with the fix.
+
+### OpenCode harness differences
+
+The skill adaptations replace Claude Code's `Read`/`Write`/`Edit`/`Grep`/`Glob`/
+`Bash` tools with `read`/`write`/`edit`/`grep`/`glob`/`shell`, use `question`
+instead of `AskUserQuestion` (`multiple` instead of `multiSelect`), use
+`subagent` instead of `Task`, and ask the user to switch to OpenCode's Plan
+agent instead of calling `EnterPlanMode`. Skills with bundled helpers resolve
+them through `SKILL_DIR`, the base directory OpenCode supplies for the loaded
+skill. Claude Code lifecycle hooks are not part of these skill bundles; OpenCode
+advertises skills automatically and loads them through its native `skill` tool.
 
 ## Codex
 
