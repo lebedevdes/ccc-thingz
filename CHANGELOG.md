@@ -4,6 +4,19 @@ This repo ships independent Claude Code plugins, Codex adaptations and OpenCode 
 
 Entries are sorted by plugin version date, newest first.
 
+## planning (OpenCode) v0.1.1 - 2026-12-10
+
+### Bug Fixes
+
+- plan review: the `$EDITOR` fallback in `plan-annotate.py` reports kitty and WezTerm overlay launch errors immediately instead of waiting for an editor that never started. Both sentinel-based paths returned success and then polled for the sentinel, so a failed launch, for example with kitty remote control off or a stale socket, hung until the hook timeout. Matches Claude Code planning v3.12.1.
+- Track Claude Code planning v3.12.1 as the port's source version.
+
+## planning (Codex) v0.1.1 - 2026-12-10
+
+### Bug Fixes
+
+- Correct the `open_editor` docstring: the return value is non-zero when the tmux, kitty or WezTerm overlay launch fails, not only when no overlay terminal is available. The behaviour already matched Claude Code planning v3.12.1.
+
 ## planning v3.12.1 - 2026-11-18
 
 ### Bug Fixes

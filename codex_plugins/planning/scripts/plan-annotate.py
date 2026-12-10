@@ -52,7 +52,8 @@ def build_editor_cmd(editor: str) -> str:
 def open_editor(filepath: Path, target_window: bool = False) -> int:
     """open file in $EDITOR via a terminal overlay, blocking until the editor closes.
     tries agterm first (if $AGTERM_SESSION_ID is set), then tmux (if $TMUX), then kitty,
-    then wezterm. returns non-zero if none is available.
+    then wezterm. returns non-zero if none is available, or if the tmux, kitty or wezterm
+    overlay launch fails.
     when target_window is True, targets the kitty window from KITTY_WINDOW_ID.
     when False, opens in the currently focused window. agterm always targets the
     current session via $AGTERM_SESSION_ID, so target_window does not affect it."""
